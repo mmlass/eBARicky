@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='70'>🎨</text></svg>">
+    <title>eBARvičky</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00AF3F, #000099 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .titlebar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .titlebar h1 {
+            color: white;
+            font-size: 18px;
+            font-weight: 300;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .action-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .color-display {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .color-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            background: #667eea;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .color-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .color-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .screen-capture-section {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .palette-section {
+            margin-top: 20px;
+        }
+        
+        .palette-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+       /* .palette-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid #ddd;
+            transition: transform 0.2s;
+        }
+        */
+        .palette-color {
+        width: 40px;
+        height: 40px;
+        background-color: steelblue; /* Barva pro vizualizaci */
+        cursor: pointer;
+        transition: transform 0.2s;
+        
+  
+        /* Definice tvaru šestiúhelníku */
+        clip-path: polygon(
+            50% 0%,
+            100% 25%,
+            100% 75%,
+            50% 100%,
+            0% 75%,
+            0% 25%
+          );
+        }
+        .palette-color:hover {
+            transform: scale(1.1);
+            
+        }
+        
+        #colorPicker {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    </div>
+    
+    <div class="main-content">
+        <div class="card">
+            <h2>🎨 eBARvičky</h2>
+            
+            <div class="input-group">
+                <label for="colorPicker">Vyberte barvu kapátkem:</label>
+                <input type="color" id="colorPicker" value="#667eea" onchange="updateColors(this.value)">
+            </div>
+            
+            <div class="color-display" id="colorDisplay">
+                <div class="color-preview" id="colorPreview"></div>
+                <div class="color-info">
+                    <div class="color-value">
+                        <strong>HEX:</strong> <span id="hexValue">#667eea</span>
+                        <button class="copy-btn" onclick="copyToClipboard('hexValue')">📋</button>
+                    </div>
+                    <div class="color-value">
+                        <strong>RGB:</strong> <span id="rgbValue">rgb(102, 126, 234)</span>
+                        <button class="copy-btn" onclick="copyToClipboard('rgbValue')">📋</button>
+                    </div>
+                    <div class="color-value">
+                        <strong>CMYK:</strong> <span id="cmykValue">cmyk(56%, 46%, 0%, 8%)</span>
+                        <button class="copy-btn" onclick="copyToClipboard('cmykValue')">📋</button>
+                    </div> 
+                
+            </div>
+                
+        </div>
+            
+            <div class="screen-capture-section">
+                <button class="action-btn" onclick="startScreenCapture()" id="captureBtn">
+                    🖥️ Kapátko z obrazovky
+                </button>
+                <small style="color: #666; margin-top: 10px; display: block;">
+                    Klikněte pro aktivaci kapátka z celé obrazovky
+                </small>
+            </div>
+            
+            <div class="palette-section">
+                <h3>🎨 Rychlé barvy</h3>
+                <div class="color-palette">
+                    <div class="palette-color" style="background: #00AF3F;" onclick="selectPaletteColor('#00AF3F')"></div>
+                    <div class="palette-color" style="background: #F9E300;" onclick="selectPaletteColor('#F9E300')"></div>
+                    <div class="palette-color" style="background: #000099;" onclick="selectPaletteColor('#000099')"></div>
+                    <div class="palette-color" style="background: #000000;" onclick="selectPaletteColor('#000000')"></div>
+                    <div class="palette-color" style="background: #00b0f0;" onclick="selectPaletteColor('#00b0f0')"></div>
+                    <div class="palette-color" style="background: #DBECA9;" onclick="selectPaletteColor('#DBECA9')"></div>
+                    <div class="palette-color" style="background: #f06500;" onclick="selectPaletteColor('#F06500')"></div>
+                    <div class="palette-color" style="background: #ffffff;" onclick="selectPaletteColor('#ffffff')"></div>
+                </div>
+            </div>
+            <div>
+            <div class="footer">
+            
+            © 2025 eBARvičky • Všechna práva vyhrazena • mmlass
+           <div> • verze 1.02 • říjen 2025
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        // Hlavní funkce pro aktualizaci všech barevných formátů
+        function updateColors(hexColor) {
+            document.getElementById('colorPicker').value = hexColor;
+            document.getElementById('colorPreview').style.background = hexColor;
+            
+            // Převod na RGB
+            const rgb = hexToRgb(hexColor);
+            const rgbString = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+            
+            // Převod na CMYK
+            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+            const cmykString = `${cmyk.c}, ${cmyk.m}, ${cmyk.y}, ${cmyk.k}`;
+            
+            // Aktualizace zobrazení
+            document.getElementById('hexValue').textContent = hexColor.toUpperCase();
+            document.getElementById('rgbValue').textContent = rgbString;
+            document.getElementById('cmykValue').textContent = cmykString;
+        }
+        
+        // Převod HEX na RGB
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+        
+        // Převod RGB na CMYK
+        function rgbToCmyk(r, g, b) {
+            // Normalizace RGB hodnot (0-1)
+            r = r / 255;
+            g = g / 255;
+            b = b / 255;
+            
+            // Výpočet CMYK
+            const k = 1 - Math.max(r, Math.max(g, b));
+            const c = (1 - r - k) / (1 - k) || 0;
+            const m = (1 - g - k) / (1 - k) || 0;
+            const y = (1 - b - k) / (1 - k) || 0;
+            
+            return {
+                c: Math.round(c * 100),
+                m: Math.round(m * 100),
+                y: Math.round(y * 100),
+                k: Math.round(k * 100)
+            };
+        }
+        
+        // Kopírování do schránky
+        async function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                
+                // Vizuální feedback
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#667eea';
+                }, 1000);
+                
+            } catch (err) {
+                console.error('Nepodařilo se zkopírovat: ', err);
+                alert('Zkopírováno: ' + text);
+            }
+        }
+        
+        // Výběr barvy z palety
+        function selectPaletteColor(color) {
+            updateColors(color);
+        }
+        
+        // Pokus o zachycení barvy z obrazovky (omezené v prohlížeči)
+        async function startScreenCapture() {
+            const btn = document.getElementById('captureBtn');
+            const originalText = btn.textContent;
+            
+            try {
+                // Toto funguje pouze v některých prohlížečích s omezeními
+                if ('EyeDropper' in window) {
+                    const eyeDropper = new EyeDropper();
+                    btn.textContent = '👁️ Klikněte na obrazovku...';
+                    btn.disabled = true;
+                    
+                    const result = await eyeDropper.open();
+                    updateColors(result.sRGBHex);
+                } else {
+                    alert('🚫 Kapátko z obrazovky není podporováno v tomto prohlížeči.\n\nPro plnou funkcionalnost použijte Chrome/Edge nebo specializované aplikace.');
+                }
+            } catch (err) {
+                console.log('Kapátko bylo zrušeno nebo není podporováno');
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+        
+        // Klávesové zkratky
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'c') {
+                // Ctrl+C pro kopírování HEX hodnoty
+                copyToClipboard('hexValue');
+            }
+            if (e.key === 'Escape') {
+                // Reset na výchozí barvu
+                updateColors('#667eea');
+            }
+        });
+        
+        // Inicializace při načtení
+        document.addEventListener('DOMContentLoaded', function() {
+            updateColors('#667eea');
+            console.log('🎨 eBARvičky aplikace načtena!');
+            console.log('📋 Zkratky: Ctrl+C = kopírovat HEX, Escape = reset');
+        });
+        
+        // NW.js specifické funkce pro ovládání okna
+        function minimizeApp() {
+            if (typeof nw !== 'undefined') {
+                nw.Window.get().minimize();
+            }
+        }
+        
+        function maximizeApp() {
+            if (typeof nw !== 'undefined') {
+                const win = nw.Window.get();
+                if (win.isMaximized) {
+                    win.unmaximize();
+                } else {
+                    win.maximize();
+                }
+            }
+        }
+        
+        function closeApp() {
+            if (typeof nw !== 'undefined') {
+                nw.Window.get().close();
+            } else {
+                window.close();
+            }
+        }
+        
+        // Klávesové zkratky
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                calculate('+');
+            }
+            if (e.key === 'Escape') {
+                clearAll();
+            }
+        });
+        
+        // Uvítací zpráva
+        console.log('🚀 eBARvičky aplikace byla úspěšně načtena!');
+        console.log('🎨 Funkce: HEX, RGB, CMYK převody + kapátko');
+    </script>
+</body>
+</html>

@@ -1,478 +1,1570 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='70'>🎨</text></svg>">
-    <title>eBARvičky</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #00AF3F, #000099 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .titlebar {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .titlebar h1 {
-            color: white;
-            font-size: 18px;
-            font-weight: 300;
-        }
-        
-        .controls {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: background 0.3s;
-        }
-        
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .main-content {
-            flex: 1;
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .card {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 40px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-        }
-        
-        .card h2 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 28px;
-        }
-        
-        .input-group {
-            margin-bottom: 20px;
-        }
-        
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #666;
-            font-weight: 500;
-        }
-        
-        .input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-        
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .action-btn {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin: 10px;
-        }
-        
-        .action-btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .color-display {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border: 2px solid #e0e0e0;
-        }
-        
-        .color-preview {
-            width: 100%;
-            height: 80px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border: 2px solid #ddd;
-            background: #667eea;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .color-info {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        
-        .color-value {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 12px;
-            background: white;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .copy-btn {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: background 0.3s;
-        }
-        
-        .copy-btn:hover {
-            background: #5a67d8;
-        }
-        
-        .screen-capture-section {
-            margin: 20px 0;
-            text-align: center;
-        }
-        
-        .palette-section {
-            margin-top: 20px;
-        }
-        
-        .palette-section h3 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 18px;
-        }
-        
-        .color-palette {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 8px;
-            margin-top: 10px;
-        }
-        
-       /* .palette-color {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid #ddd;
-            transition: transform 0.2s;
-        }
-        */
-        .palette-color {
-        width: 40px;
-        height: 40px;
-        background-color: steelblue; /* Barva pro vizualizaci */
-        cursor: pointer;
-        transition: transform 0.2s;
-        
-  
-        /* Definice tvaru šestiúhelníku */
-        clip-path: polygon(
-            50% 0%,
-            100% 25%,
-            100% 75%,
-            50% 100%,
-            0% 75%,
-            0% 25%
-          );
-        }
-        .palette-color:hover {
-            transform: scale(1.1);
-            
-        }
-        
-        #colorPicker {
-            width: 100%;
-            height: 50px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-            color: #666;
-            font-size: 0.9em;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eBARvičky</title>
+<!-- Favicon — malá paleta v záložce prohlížeče -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+
+<!-- Písma z Google Fonts — stáhnou se jen jednou při prvním načtení -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════
+   CSS PROMĚNNÉ — moje barevná paleta a sdílené hodnoty
+   Změním tady a změní se všude
+   ═══════════════════════════════════════════════ */
+:root {
+  --zelena:  #00AF3F;       /* zelená z loga */
+  --modra:   #000099;       /* tmavě modrá z loga */
+  --zluta:   #F9E300;       /* žlutý akcent */
+  --pozadi:  #eef1f8;       /* světle šedavě modrá — základ stránky */
+  --bila:    #ffffff;
+  --text:    #1a1a2e;       /* skoro černá — hlavní text */
+  --seda:    #6b7280;       /* šedá — popisky, méně důležitý text */
+  --okraj:   #dde3f2;       /* barva rámečků */
+  --polomer: 16px;          /* zaoblení rohů karet */
+  --stin:    0 4px 28px rgba(0,0,40,.09);  /* universální stín */
+  --prechod: .22s cubic-bezier(.2,.7,.2,1); /* animační křivka */
+}
+
+/* ═══════════════════════════════════════════════
+   RESET — nuluju výchozí styly prohlížeče
+   ═══════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+/* ═══════════════════════════════════════════════
+   TĚLO STRÁNKY — základní rozložení
+   ═══════════════════════════════════════════════ */
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--pozadi);
+  min-height: 100vh;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* Jemný barevný přechod v pozadí — jen dekorace, pevně fixovaný při scrollování */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -5%,  rgba(0,175,63,.08) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 45% at 95% 105%, rgba(0,0,153,.07) 0%, transparent 55%);
+}
+
+/* ═══════════════════════════════════════════════
+   CANVAS POZADÍ — hexagonová mřížka s hover efektem
+   Vykresluje se přes <canvas> element pomocí requestAnimationFrame.
+   Při pohybu myši se hexagony pod kurzorem rozsvítí zeleno/modře.
+   Veškerá konfigurace je v JS sekci HEX CANVAS KONFIGURACE.
+   ═══════════════════════════════════════════════ */
+#hex-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* kliknutí propadají na obsah pod canvasem */
+}
+
+/* ═══════════════════════════════════════════════
+   HLAVNÍ KONTEJNER — centruje obsah, drží z-index nad pozadím
+   ═══════════════════════════════════════════════ */
+.app {
+  position: relative; z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+}
+
+/* ═══════════════════════════════════════════════
+   VELKÉ ROZLIŠENÍ (1920×1200 a podobné)
+   Zachovávám dvousloupcový layout, jen celý .app
+   přeškáluji dolů tak aby se vše vešlo na výšku
+   ═══════════════════════════════════════════════ */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .app {
+    zoom: 0.82;
+    padding-top: 10px;
+    padding-bottom: 20px;
+  }
+  .hlavicka { margin-bottom: 8px; }
+  .logo-pilulka { margin-bottom: 8px; }
+  .karta { padding: 14px; }
+  .dvoj-sloupec { gap: 10px; margin-bottom: 10px !important; }
+  .nahled-barvy { height: 70px; }
+  #colorPicker { height: 60px; }
+  .hodnoty-barvy { gap: 4px; }
+  .hodnota-radek { padding: 5px 10px; }
+  .paleta-mrizka { gap: 5px; }
+  .tony-mrizka { gap: 4px; }
+  .historie-mrizka { gap: 4px; }
+  .paticka { margin-top: 16px; }
+}
+
+/* ═══════════════════════════════════════════════
+   HLAVIČKA — logo, název, bezpečnostní odznak
+   ═══════════════════════════════════════════════ */
+.hlavicka {
+  text-align: center;
+  margin-bottom: 16px;
+  animation: nahoruVjezd .5s both;
+}
+
+/* Logo v pilulce — hexagon + název */
+.logo-pilulka {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--bila); border: 1.5px solid var(--okraj);
+  border-radius: 50px; padding: 7px 18px 7px 11px;
+  box-shadow: var(--stin); margin-bottom: 14px;
+}
+
+/* Hexagonový tvar loga pomocí clip-path */
+.hex-logo {
+  width: 34px; height: 34px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.hex-logo::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--zelena), var(--modra));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+.hex-logo span { position: relative; font-size: 16px; z-index: 1; }
+.logo-pilulka > span { font-size: .98rem; font-weight: 700; color: var(--text); letter-spacing: -.3px; }
+
+.hlavicka h1 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700; letter-spacing: -.8px; color: var(--text); line-height: 1.15;
+}
+/* Gradientní text v nadpisu — "barev" je zeleno-modrá */
+.hlavicka h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--zelena), var(--modra));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hlavicka p { color: var(--seda); margin-top: 8px; font-size: .88rem; }
+
+/* ═══════════════════════════════════════════════
+   KARTY — bílé boxy s obsahem
+   ═══════════════════════════════════════════════ */
+.karta {
+  background: var(--bila); border: 1.5px solid var(--okraj);
+  border-radius: var(--polomer); padding: 20px;
+  box-shadow: var(--stin);
+  animation: nahoruVjezd .4s both;
+}
+
+/* Nadpis karty — s hexagonovým odznakem vlevo */
+.karta-nadpis {
+  font-size: 1rem; font-weight: 700; letter-spacing: -.3px; color: var(--text);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+
+/* Hexagonový barevný odznak u nadpisu sekce */
+.hex-odznak {
+  width: 26px; height: 26px; flex-shrink: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(135deg, var(--zelena), var(--modra));
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; color: #fff;
+}
+
+/* ═══════════════════════════════════════════════
+   DVOUSLOUPCOVÝ LAYOUT — hlavní picker + výsledek vedle sebe
+   Na mobilu se přehodí na jeden sloupec
+   ═══════════════════════════════════════════════ */
+.dvoj-sloupec {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 620px) {
+  .dvoj-sloupec { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════════
+   BAREVNÝ PICKER — velké pole pro výběr barvy
+   ═══════════════════════════════════════════════ */
+.picker-plocha {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+/* Velký input type=color — roztáhnutý na celou šířku */
+#colorPicker {
+  width: 100%; height: 80px;
+  border: 1.5px solid var(--okraj); border-radius: 12px;
+  cursor: pointer; background: none; padding: 4px;
+  transition: var(--prechod);
+}
+#colorPicker:hover { border-color: var(--zelena); }
+
+/* ═══════════════════════════════════════════════
+   NÁHLED BARVY — velký barevný obdélník s ukázkou
+   Barva se mění dynamicky přes JS
+   ═══════════════════════════════════════════════ */
+.nahled-barvy {
+  width: 100%; height: 100px; border-radius: 12px;
+  border: 1.5px solid var(--okraj);
+  background: #667eea;
+  transition: background .15s ease;
+  position: relative;
+  overflow: hidden;
+}
+/* Bílá/černá překryvná vrstva pro lepší čitelnost textu na barevném pozadí */
+.nahled-barvy::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.18));
+}
+
+/* ═══════════════════════════════════════════════
+   HODNOTY BAREV — řádky HEX / RGB / CMYK / HSL
+   Každý řádek má tlačítko pro kopírování
+   ═══════════════════════════════════════════════ */
+.hodnoty-barvy {
+  display: flex; flex-direction: column; gap: 7px;
+}
+
+/* Jeden řádek s hodnotou a tlačítkem kopírovat */
+.hodnota-radek {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--pozadi); border: 1.5px solid var(--okraj);
+  border-radius: 10px; padding: 8px 12px;
+  transition: var(--prechod);
+}
+.hodnota-radek:hover { border-color: var(--zelena); }
+
+/* Štítek formátu — HEX, RGB atd. */
+.hodnota-stitek {
+  font-size: .7rem; font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  color: var(--seda); letter-spacing: .5px;
+  min-width: 38px;
+}
+
+/* Samotná hodnota barvy */
+.hodnota-text {
+  flex: 1; font-family: 'DM Mono', monospace;
+  font-size: .82rem; font-weight: 500; color: var(--text);
+}
+
+/* Malé tlačítko pro kopírování hodnoty */
+.btn-kopirovat {
+  width: 28px; height: 28px; border-radius: 7px; border: none;
+  cursor: pointer; font-size: .82rem; transition: var(--prechod);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,175,63,.1); color: var(--zelena);
+  flex-shrink: 0;
+}
+.btn-kopirovat:hover { background: rgba(0,175,63,.24); }
+.btn-kopirovat.ok { background: rgba(0,175,63,.2); }
+
+/* ═══════════════════════════════════════════════
+   TLAČÍTKA AKCÍ
+   ═══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 11px; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 600;
+  cursor: pointer; transition: var(--prechod);
+}
+.btn-hlavni {
+  background: linear-gradient(135deg, var(--zelena), var(--modra));
+  color: #fff; box-shadow: 0 4px 18px rgba(0,0,153,.2);
+}
+.btn-hlavni:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+.btn-hlavni:disabled { background: var(--okraj); color: var(--seda); cursor: not-allowed; box-shadow: none; }
+
+/* ═══════════════════════════════════════════════
+   KAPÁTKO Z OBRAZOVKY — tlačítko + stavový text
+   ═══════════════════════════════════════════════ */
+.kapatro-sekce {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  margin-top: 4px;
+}
+.kapatro-info {
+  font-size: .76rem; color: var(--seda); text-align: center; line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════
+   RYCHLÁ PALETA — hexagonové barvičky ke kliknutí
+   ═══════════════════════════════════════════════ */
+.paleta-sekce { margin-top: 16px; }
+
+/* Mřížka hexagonů — pevně 7 za řádek */
+.paleta-mrizka {
+  display: grid; grid-template-columns: repeat(7, 40px);
+  gap: 8px; margin-top: 10px;
+  justify-content: center; justify-items: center;
+}
+
+/* Jeden hexagon v paletě */
+.paleta-hex {
+  width: 40px; height: 40px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  cursor: pointer; transition: transform var(--prechod), filter var(--prechod);
+  border: none; padding: 0;
+  position: relative;
+}
+.paleta-hex:hover { transform: scale(1.15); filter: brightness(1.1); }
+.paleta-hex.aktivni { transform: scale(1.2); filter: brightness(1.15); }
+
+/* Tooltip s hodnotou barvy při hover nad hexagonem */
+.paleta-hex::after {
+  content: attr(data-hex);
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff;
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.paleta-hex:hover::after { opacity: 1; }
+
+/* ═══════════════════════════════════════════════
+   HISTÓRIA BAREV — poslední použité barvy jako hexagony
+   ═══════════════════════════════════════════════ */
+.historie-sekce { margin-top: 16px; }
+/* Hexagonová mřížka historie — 7 za řádek, zarovnáno na střed */
+.historie-mrizka {
+  display: grid; grid-template-columns: repeat(7, 34px);
+  gap: 6px; margin-top: 10px;
+  justify-content: center; justify-items: center;
+}
+/* Hexagon pro historii — stejný tvar jako paleta, jen menší */
+.historie-item {
+  width: 34px; height: 34px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  cursor: pointer; border: none; transition: var(--prechod);
+}
+.historie-item:hover { transform: scale(1.15); filter: brightness(1.1); }
+
+/* ═══════════════════════════════════════════════
+   KONTRASTNÍ ANALÝZA — ukazuji přístupnost barvy
+   ═══════════════════════════════════════════════ */
+.kontrast-sekce {
+  margin-top: 16px; padding: 14px; border-radius: 12px;
+  background: var(--pozadi); border: 1.5px solid var(--okraj);
+}
+.kontrast-nadpis {
+  font-size: .78rem; font-weight: 700; color: var(--seda);
+  letter-spacing: .3px; margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.kontrast-mrizka {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+/* Jedna ukázka textu na barevném pozadí */
+.kontrast-ukazka {
+  padding: 10px 12px; border-radius: 9px; font-size: .82rem;
+  font-weight: 600; text-align: center; line-height: 1.4;
+}
+.kontrast-pomer {
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  font-weight: 400; opacity: .8;
+}
+
+/* ═══════════════════════════════════════════════
+   TÓNOVÉ ŠKÁLY — tmavší a světlejší varianty barvy
+   ═══════════════════════════════════════════════ */
+.tony-sekce { margin-top: 16px; }
+/* Tóny — flex řada hexagonů zarovnaná na střed */
+.tony-mrizka {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 6px; margin-top: 10px;
+}
+/* Každý tón je hexagon stejný clip-path jako paleta */
+.ton-item {
+  width: 38px; height: 38px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  cursor: pointer; border: none; transition: var(--prechod);
+  position: relative;
+}
+.ton-item:hover { transform: scale(1.15); filter: brightness(1.1); z-index: 1; }
+/* Originální barva uprostřed — lehce zvětšená */
+.ton-item.original { transform: scale(1.1); filter: drop-shadow(0 0 4px rgba(0,0,0,.25)); }
+
+/* ═══════════════════════════════════════════════
+   BAREVNÁ PALETA — dvě harmonické palety z teorie barev
+   Každá paleta má 5 barev s popiskem a tlačítkem kopírovat
+   ═══════════════════════════════════════════════ */
+.barevna-paleta-sekce { margin-top: 12px; }
+
+/* Dva sloupce vedle sebe — každá paleta jedna karta */
+.palety-dvojice {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .palety-dvojice { grid-template-columns: 1fr; }
+}
+
+/* Kontejner jedné palety */
+.paleta-karta {
+  border: 1.5px solid var(--okraj); border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Záhlaví palety — název + typ harmonie */
+.paleta-hlavicka {
+  padding: 7px 10px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .3px; text-transform: uppercase;
+  background: var(--pozadi); color: var(--seda);
+  border-bottom: 1.5px solid var(--okraj);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.paleta-hlavicka span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+/* Pět barevných proužků vedle sebe */
+.paleta-pruhy {
+  display: flex; height: 54px;
+}
+
+/* Jeden barevný proužek — kliknutelný */
+.paleta-pruh {
+  flex: 1; cursor: pointer; position: relative;
+  transition: flex var(--prechod), filter var(--prechod);
+  border: none; padding: 0;
+}
+.paleta-pruh:hover { flex: 1.7; filter: brightness(1.08); }
+
+/* HEX tooltip při hover */
+.paleta-pruh::after {
+  content: attr(data-hex);
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  font-family: 'DM Mono', monospace; font-size: .6rem; font-weight: 600;
+  color: inherit; white-space: nowrap; opacity: 0;
+  transition: opacity .15s; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+.paleta-pruh:hover::after { opacity: 1; }
+
+/* ═══════════════════════════════════════════════
+   TOAST NOTIFIKACE — bublina vpravo dole po zkopírování
+   ═══════════════════════════════════════════════ */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--text); color: #fff;
+  padding: 10px 18px; border-radius: 50px;
+  font-size: .84rem; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  display: flex; align-items: center; gap: 8px;
+  transform: translateY(80px); opacity: 0;
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s;
+  pointer-events: none;
+}
+.toast.zobraz { transform: translateY(0); opacity: 1; }
+.toast-tecka {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--zelena);
+}
+
+/* ═══════════════════════════════════════════════
+   PATIČKA
+   ═══════════════════════════════════════════════ */
+.paticka {
+  text-align: center; margin-top: 40px; padding-top: 16px;
+  color: var(--seda); font-size: .76rem;
+}
+.paticka b {
+  background: linear-gradient(90deg, var(--zelena), var(--modra));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMACE KLÍČOVÉ SNÍMKY
+   ═══════════════════════════════════════════════ */
+@keyframes nahoruVjezd { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+/* ═══════════════════════════════════════════════
+   RESPONZIVITA — pro mobily a tablety
+   ═══════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .app { padding: 14px 12px 50px; }
+  .tony-mrizka { grid-template-columns: repeat(5, 1fr); }
+  .kontrast-mrizka { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
+
+<!-- ═══════════════════════════════════════════════
+     CANVAS POZADÍ — hexagonová mřížka
+     JavaScript na konci souboru řídí vykreslování a hover animaci.
+     ═══════════════════════════════════════════════ -->
+<canvas id="hex-canvas" aria-hidden="true"></canvas>
+
+<!-- ═══════════════════════════════════════════════
+     TOAST — notifikace o zkopírování
+     Zobrazuje se dole vpravo na 1,5 vteřiny
+     ═══════════════════════════════════════════════ -->
+<div class="toast" id="toast" aria-live="polite">
+  <span class="toast-tecka"></span>
+  <span id="toast-text">Zkopírováno!</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     HLAVNÍ OBSAH APLIKACE
+     ═══════════════════════════════════════════════ -->
+<div class="app">
+
+  <!-- HLAVIČKA -->
+  <header class="hlavicka">
+    <div class="logo-pilulka">
+      <div class="hex-logo"><span>🎨</span></div>
+      <span>eBARvičky</span>
     </div>
-    
-    <div class="main-content">
-        <div class="card">
-            <h2>🎨 eBARvičky</h2>
-            
-            <div class="input-group">
-                <label for="colorPicker">Vyberte barvu kapátkem:</label>
-                <input type="color" id="colorPicker" value="#667eea" onchange="updateColors(this.value)">
-            </div>
-            
-            <div class="color-display" id="colorDisplay">
-                <div class="color-preview" id="colorPreview"></div>
-                <div class="color-info">
-                    <div class="color-value">
-                        <strong>HEX:</strong> <span id="hexValue">#667eea</span>
-                        <button class="copy-btn" onclick="copyToClipboard('hexValue')">📋</button>
-                    </div>
-                    <div class="color-value">
-                        <strong>RGB:</strong> <span id="rgbValue">rgb(102, 126, 234)</span>
-                        <button class="copy-btn" onclick="copyToClipboard('rgbValue')">📋</button>
-                    </div>
-                    <div class="color-value">
-                        <strong>CMYK:</strong> <span id="cmykValue">cmyk(56%, 46%, 0%, 8%)</span>
-                        <button class="copy-btn" onclick="copyToClipboard('cmykValue')">📋</button>
-                    </div> 
-                
-            </div>
-                
+    <h1>Profesionální správa <em>barev</em></h1>
+    <p>Kapátko &nbsp;·&nbsp; HEX &nbsp;·&nbsp; Barvy JVSSS &nbsp;·&nbsp; Kontrast &nbsp;·&nbsp; Tóny &nbsp;·&nbsp; Barevná paleta</p>
+  </header>
+
+  <!-- ════════════════════════════
+       HLAVNÍ PICKER A HODNOTY
+       ════════════════════════════ -->
+  <div class="dvoj-sloupec" style="margin-bottom:16px">
+
+    <!-- LEVÝ SLOUPEC: picker + kapátko -->
+    <div class="karta" style="animation-delay:.05s">
+      <div class="karta-nadpis">
+        <div class="hex-odznak">🎨</div>
+        Výběr barvy
+      </div>
+
+      <div class="picker-plocha">
+        <!-- Velký nativní color picker -->
+        <input type="color" id="colorPicker" value="#00469B"
+               oninput="aktualizujBarvu(this.value)">
+
+        <!-- Ruční zadání HEX hodnoty -->
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="hexVstup"
+                 placeholder="#00469B"
+                 maxlength="7"
+                 style="flex:1;padding:9px 12px;border:1.5px solid var(--okraj);
+                        border-radius:10px;font-family:'DM Mono',monospace;
+                        font-size:.9rem;color:var(--text);background:var(--pozadi);
+                        outline:none;transition:var(--prechod)"
+                 oninput="naHexVstup(this.value)"
+                 onfocus="this.style.borderColor='var(--zelena)'"
+                 onblur="this.style.borderColor='var(--okraj)'">
+          <button class="btn btn-hlavni" style="padding:9px 14px;font-size:.82rem"
+                  onclick="aktualizujBarvu(document.getElementById('hexVstup').value)">
+            ↵
+          </button>
         </div>
-            
-            <div class="screen-capture-section">
-                <button class="action-btn" onclick="startScreenCapture()" id="captureBtn">
-                    🖥️ Kapátko z obrazovky
-                </button>
-                <small style="color: #666; margin-top: 10px; display: block;">
-                    Klikněte pro aktivaci kapátka z celé obrazovky
-                </small>
-            </div>
-            
-            <div class="palette-section">
-                <h3>🎨 Rychlé barvy</h3>
-                <div class="color-palette">
-                    <div class="palette-color" style="background: #00AF3F;" onclick="selectPaletteColor('#00AF3F')"></div>
-                    <div class="palette-color" style="background: #F9E300;" onclick="selectPaletteColor('#F9E300')"></div>
-                    <div class="palette-color" style="background: #000099;" onclick="selectPaletteColor('#000099')"></div>
-                    <div class="palette-color" style="background: #000000;" onclick="selectPaletteColor('#000000')"></div>
-                    <div class="palette-color" style="background: #00b0f0;" onclick="selectPaletteColor('#00b0f0')"></div>
-                    <div class="palette-color" style="background: #DBECA9;" onclick="selectPaletteColor('#DBECA9')"></div>
-                    <div class="palette-color" style="background: #f06500;" onclick="selectPaletteColor('#F06500')"></div>
-                    <div class="palette-color" style="background: #ffffff;" onclick="selectPaletteColor('#ffffff')"></div>
-                </div>
-            </div>
-            <div>
-            <div class="footer">
-            
-            © 2025 eBARvičky • Všechna práva vyhrazena • mmlass
-           <div> • verze 1.02 • říjen 2025
+
+        <!-- Kapátko z obrazovky -->
+        <div class="kapatro-sekce">
+          <button class="btn btn-hlavni" id="kapatkoBtn"
+                  onclick="spustKapatko()" style="width:100%;justify-content:center">
+            🖥️ Kapátko z obrazovky
+          </button>
+          <p class="kapatro-info" id="kapatkoInfo">
+            Klikněte pro aktivaci kapátka z celé obrazovky<br>
+            <span style="color:#e74c3c;font-weight:600" id="kapatkoVarovani"></span>
+          </p>
         </div>
+      </div>
     </div>
+
+    <!-- PRAVÝ SLOUPEC: náhled + hodnoty -->
+    <div class="karta" style="animation-delay:.1s">
+      <div class="karta-nadpis">
+        <div class="hex-odznak">📋</div>
+        Hodnoty barvy
+      </div>
+
+      <!-- Velký náhled aktuální barvy -->
+      <div class="nahled-barvy" id="nahledBarvy"></div>
+
+      <!-- Čtyři formáty s tlačítky kopírovat -->
+      <div class="hodnoty-barvy" style="margin-top:12px">
+        <div class="hodnota-radek">
+          <span class="hodnota-stitek">HEX</span>
+          <span class="hodnota-text" id="hexHodnota">#00469B</span>
+          <button class="btn-kopirovat" onclick="kopiruj('hexHodnota','HEX')" title="Kopírovat HEX">📋</button>
+        </div>
+        <div class="hodnota-radek">
+          <span class="hodnota-stitek">RGB</span>
+          <span class="hodnota-text" id="rgbHodnota">0, 175, 63</span>
+          <button class="btn-kopirovat" onclick="kopiruj('rgbHodnota','RGB')" title="Kopírovat RGB">📋</button>
+        </div>
+        <div class="hodnota-radek">
+          <span class="hodnota-stitek">CMYK</span>
+          <span class="hodnota-text" id="cmykHodnota">100%, 0%, 64%, 31%</span>
+          <button class="btn-kopirovat" onclick="kopiruj('cmykHodnota','CMYK')" title="Kopírovat CMYK">📋</button>
+        </div>
+        <div class="hodnota-radek">
+          <span class="hodnota-stitek">HSL</span>
+          <span class="hodnota-text" id="hslHodnota">hsl(142, 100%, 34%)</span>
+          <button class="btn-kopirovat" onclick="kopiruj('hslHodnota','HSL')" title="Kopírovat HSL">📋</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════
+       PALETA JVSSS + TÓNY & BAREVNÁ PALETA — vedle sebe
+       Tóny barvy a Barevná paleta jsou na výšku = Barvy JVSSS
+       ════════════════════════════ -->
+  <div class="dvoj-sloupec" style="margin-bottom:16px;align-items:stretch">
+
+    <!-- PALETA JVSSS -->
+    <div class="karta" style="animation-delay:.15s">
+      <div class="karta-nadpis">
+        <div class="hex-odznak">⬡</div>
+        Barvy JVSSS
+      </div>
+      <p style="font-size:.72rem;color:var(--seda);margin-bottom:10px">
+        Zdroj: Jednotný vizuální styl státní správy
+      </p>
+      <div class="paleta-mrizka" id="paletaMrizka"></div>
+    </div>
+
+    <!-- PRAVÝ SLOUPEC: Tóny barvy + Barevná paleta — výška = JVSSS karta -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <!-- TÓNY BARVY -->
+      <div class="karta" style="animation-delay:.2s;flex:1">
+        <div class="karta-nadpis">
+          <div class="hex-odznak">◐</div>
+          Tóny barvy
+        </div>
+        <div class="tony-mrizka" id="tonyMrizka"></div>
+        <p style="font-size:.72rem;color:var(--seda);margin-top:8px">
+          Kliknutím na tón ho vyberete jako aktuální barvu
+        </p>
+      </div>
+
+      <!-- BAREVNÁ PALETA — 2 harmonické palety po 5 barvách -->
+      <div class="karta" style="animation-delay:.22s;flex:1">
+        <div class="karta-nadpis">
+          <div class="hex-odznak">🎨</div>
+          Barevná paleta
+          <div style="display:flex;gap:6px;margin-left:auto">
+            <button class="btn" id="btnDalsiPaleta"
+                    style="padding:5px 12px;font-size:.76rem;
+                           background:rgba(0,175,63,.1);color:var(--zelena);border-radius:8px"
+                    onclick="dalsiVariantaPalety()">
+              ↻ Další
+            </button>
+            <button class="btn"
+                    style="padding:5px 12px;font-size:.76rem;
+                           background:rgba(0,0,153,.08);color:var(--modra);border-radius:8px"
+                    onclick="ulozitPalety()">
+              💾 Uložit
+            </button>
+          </div>
+        </div>
+        <div class="palety-dvojice" id="barevnaPaleta">
+          <!-- Generuje JS funkce vykresliBarevnouPaletu() -->
+        </div>
+      </div>
 
     </div>
 
-    <script>
-        // Hlavní funkce pro aktualizaci všech barevných formátů
-        function updateColors(hexColor) {
-            document.getElementById('colorPicker').value = hexColor;
-            document.getElementById('colorPreview').style.background = hexColor;
-            
-            // Převod na RGB
-            const rgb = hexToRgb(hexColor);
-            const rgbString = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
-            
-            // Převod na CMYK
-            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
-            const cmykString = `${cmyk.c}, ${cmyk.m}, ${cmyk.y}, ${cmyk.k}`;
-            
-            // Aktualizace zobrazení
-            document.getElementById('hexValue').textContent = hexColor.toUpperCase();
-            document.getElementById('rgbValue').textContent = rgbString;
-            document.getElementById('cmykValue').textContent = cmykString;
-        }
-        
-        // Převod HEX na RGB
-        function hexToRgb(hex) {
-            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-            return result ? {
-                r: parseInt(result[1], 16),
-                g: parseInt(result[2], 16),
-                b: parseInt(result[3], 16)
-            } : null;
-        }
-        
-        // Převod RGB na CMYK
-        function rgbToCmyk(r, g, b) {
-            // Normalizace RGB hodnot (0-1)
-            r = r / 255;
-            g = g / 255;
-            b = b / 255;
-            
-            // Výpočet CMYK
-            const k = 1 - Math.max(r, Math.max(g, b));
-            const c = (1 - r - k) / (1 - k) || 0;
-            const m = (1 - g - k) / (1 - k) || 0;
-            const y = (1 - b - k) / (1 - k) || 0;
-            
-            return {
-                c: Math.round(c * 100),
-                m: Math.round(m * 100),
-                y: Math.round(y * 100),
-                k: Math.round(k * 100)
-            };
-        }
-        
-        // Kopírování do schránky
-        async function copyToClipboard(elementId) {
-            const text = document.getElementById(elementId).textContent;
-            
-            try {
-                await navigator.clipboard.writeText(text);
-                
-                // Vizuální feedback
-                const btn = event.target;
-                const originalText = btn.textContent;
-                btn.textContent = '✅';
-                btn.style.background = '#28a745';
-                
-                setTimeout(() => {
-                    btn.textContent = originalText;
-                    btn.style.background = '#667eea';
-                }, 1000);
-                
-            } catch (err) {
-                console.error('Nepodařilo se zkopírovat: ', err);
-                alert('Zkopírováno: ' + text);
-            }
-        }
-        
-        // Výběr barvy z palety
-        function selectPaletteColor(color) {
-            updateColors(color);
-        }
-        
-        // Pokus o zachycení barvy z obrazovky (omezené v prohlížeči)
-        async function startScreenCapture() {
-            const btn = document.getElementById('captureBtn');
-            const originalText = btn.textContent;
-            
-            try {
-                // Toto funguje pouze v některých prohlížečích s omezeními
-                if ('EyeDropper' in window) {
-                    const eyeDropper = new EyeDropper();
-                    btn.textContent = '👁️ Klikněte na obrazovku...';
-                    btn.disabled = true;
-                    
-                    const result = await eyeDropper.open();
-                    updateColors(result.sRGBHex);
-                } else {
-                    alert('🚫 Kapátko z obrazovky není podporováno v tomto prohlížeči.\n\nPro plnou funkcionalnost použijte Chrome/Edge nebo specializované aplikace.');
-                }
-            } catch (err) {
-                console.log('Kapátko bylo zrušeno nebo není podporováno');
-            } finally {
-                btn.textContent = originalText;
-                btn.disabled = false;
-            }
-        }
-        
-        // Klávesové zkratky
-        document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'c') {
-                // Ctrl+C pro kopírování HEX hodnoty
-                copyToClipboard('hexValue');
-            }
-            if (e.key === 'Escape') {
-                // Reset na výchozí barvu
-                updateColors('#667eea');
-            }
-        });
-        
-        // Inicializace při načtení
-        document.addEventListener('DOMContentLoaded', function() {
-            updateColors('#667eea');
-            console.log('🎨 eBARvičky aplikace načtena!');
-            console.log('📋 Zkratky: Ctrl+C = kopírovat HEX, Escape = reset');
-        });
-        
-        // NW.js specifické funkce pro ovládání okna
-        function minimizeApp() {
-            if (typeof nw !== 'undefined') {
-                nw.Window.get().minimize();
-            }
-        }
-        
-        function maximizeApp() {
-            if (typeof nw !== 'undefined') {
-                const win = nw.Window.get();
-                if (win.isMaximized) {
-                    win.unmaximize();
-                } else {
-                    win.maximize();
-                }
-            }
-        }
-        
-        function closeApp() {
-            if (typeof nw !== 'undefined') {
-                nw.Window.get().close();
-            } else {
-                window.close();
-            }
-        }
-        
-        // Klávesové zkratky
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                calculate('+');
-            }
-            if (e.key === 'Escape') {
-                clearAll();
-            }
-        });
-        
-        // Uvítací zpráva
-        console.log('🚀 eBARvičky aplikace byla úspěšně načtena!');
-        console.log('🎨 Funkce: HEX, RGB, CMYK převody + kapátko');
-    </script>
+  </div>
+
+  <!-- ════════════════════════════
+       KONTRASTNÍ ANALÝZA + HISTORIE BAREV
+       ════════════════════════════ -->
+  <div class="dvoj-sloupec" style="align-items:stretch">
+
+    <!-- KONTRAST — přístupnost textu na aktuální barvě -->
+    <div class="karta" style="animation-delay:.25s">
+      <div class="karta-nadpis">
+        <div class="hex-odznak">Aa</div>
+        Kontrastní analýza
+      </div>
+      <div class="kontrast-mrizka" id="kontrastMrizka"></div>
+      <p style="font-size:.72rem;color:var(--seda);margin-top:8px">
+        WCAG AA: kontrast ≥ 4,5:1 pro normální text
+      </p>
+    </div>
+
+    <!-- HISTORIE BAREV — max 7 posledních, výška = Kontrastní analýza -->
+    <div class="karta" style="animation-delay:.3s">
+      <div class="karta-nadpis">
+        <div class="hex-odznak">🕐</div>
+        Historie barev
+        <button class="btn" style="margin-left:auto;padding:5px 12px;font-size:.76rem;
+                background:rgba(231,76,60,.09);color:#e74c3c;border-radius:8px"
+                onclick="vymazHistorii()">
+          Vymazat
+        </button>
+      </div>
+      <div class="historie-mrizka" id="historieMrizka">
+        <span style="color:var(--seda);font-size:.82rem">Zatím žádná barva nebyla použita.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PATIČKA -->
+  <footer class="paticka">
+    © 2026 <b>eBARvičky</b> &nbsp;·&nbsp; Verze 2.01 &nbsp;·&nbsp; Vše běží lokálně v prohlížeči
+  </footer>
+
+</div><!-- /.app -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   KONFIGURACE PALETY — tady přidám nebo odeberu barvy
+   ═══════════════════════════════════════════════════════════════ */
+/* Paleta JVSSS — Základní barvy státní správy ČR */
+const PALETA_BARVY = [
+  /* Červená */
+  { hex: '#680526', nazev: 'Tmavě červená' },
+  { hex: '#D70C0F', nazev: 'Červená' },
+  { hex: '#F8C2B9', nazev: 'Světle červená' },
+  /* Modrá */
+  { hex: '#0C1838', nazev: 'Tmavě modrá' },
+  { hex: '#00469B', nazev: 'Modrá' },
+  { hex: '#9EC8E9', nazev: 'Světle modrá' },
+  /* Zelená */
+  { hex: '#00321D', nazev: 'Tmavě zelená' },
+  { hex: '#006538', nazev: 'Zelená' },
+  { hex: '#B7E5B7', nazev: 'Světle zelená' },
+  /* Tyrkysová */
+  { hex: '#002A2D', nazev: 'Tmavě tyrkysová' },
+  { hex: '#00998F', nazev: 'Tyrkysová' },
+  { hex: '#A1E5E0', nazev: 'Světle tyrkysová' },
+  /* Fialová */
+  { hex: '#271940', nazev: 'Tmavě fialová' },
+  { hex: '#462E73', nazev: 'Fialová' },
+  { hex: '#B1A3CB', nazev: 'Světle fialová' },
+  /* Oranžová / Hnědá */
+  { hex: '#471E0A', nazev: 'Hnědá' },
+  { hex: '#FFAA00', nazev: 'Oranžová' },
+  { hex: '#FFCF8C', nazev: 'Světle oranžová' },
+  /* Žlutá */
+  { hex: '#FFDB4C', nazev: 'Žlutá' },
+  { hex: '#F7E599', nazev: 'Světle žlutá' },
+  /* Šedá */
+  { hex: '#545860', nazev: 'Tmavě šedá' },
+  { hex: '#888B95', nazev: 'Středně šedá' },
+  { hex: '#A7A9B4', nazev: 'Šedá' },
+  { hex: '#D9DAE4', nazev: 'Světle šedá' },
+  /* Metalická */
+  { hex: '#CBAC28', nazev: 'Imitace zlaté' },
+];
+
+/* Pole pro historii barev — max. 20 položek */
+let historieBarev = [];
+
+/* Aktuálně vybraná barva jako HEX string */
+let aktualniBarva = '#00469B';
+
+/* ═══════════════════════════════════════════════
+   KONVERZNÍ FUNKCE — přepočítávám mezi formáty
+   ═══════════════════════════════════════════════ */
+
+/* Převod HEX → objekt {r, g, b} s hodnotami 0–255 */
+function hexNaRgb(hex) {
+  const h = hex.replace('#', '');
+  return {
+    r: parseInt(h.slice(0, 2), 16),
+    g: parseInt(h.slice(2, 4), 16),
+    b: parseInt(h.slice(4, 6), 16)
+  };
+}
+
+/* Převod RGB → CMYK — normalizuji přes max složky */
+function rgbNaCmyk(r, g, b) {
+  const rN = r / 255, gN = g / 255, bN = b / 255;
+  const k = 1 - Math.max(rN, gN, bN);
+  if (k === 1) return { c: 0, m: 0, y: 0, k: 100 }; /* černá */
+  return {
+    c: Math.round(((1 - rN - k) / (1 - k)) * 100),
+    m: Math.round(((1 - gN - k) / (1 - k)) * 100),
+    y: Math.round(((1 - bN - k) / (1 - k)) * 100),
+    k: Math.round(k * 100)
+  };
+}
+
+/* Převod RGB → HSL — výsledek jako string "hsl(H, S%, L%)" */
+function rgbNaHsl(r, g, b) {
+  const rN = r/255, gN = g/255, bN = b/255;
+  const max = Math.max(rN, gN, bN), min = Math.min(rN, gN, bN);
+  const l = (max + min) / 2;
+  if (max === min) return `hsl(0, 0%, ${Math.round(l * 100)}%)`;
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  switch (max) {
+    case rN: h = ((gN - bN) / d + (gN < bN ? 6 : 0)) / 6; break;
+    case gN: h = ((bN - rN) / d + 2) / 6; break;
+    default: h = ((rN - gN) / d + 4) / 6;
+  }
+  return `hsl(${Math.round(h*360)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+}
+
+/* Relativní jas barvy dle WCAG 2.1 — potřebuji pro výpočet kontrastu */
+function relativniJas(r, g, b) {
+  const sRGB = [r, g, b].map(v => {
+    v = v / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * sRGB[0] + 0.7152 * sRGB[1] + 0.0722 * sRGB[2];
+}
+
+/* Kontrastní poměr dle WCAG — hodnota 1:1 (žádný) až 21:1 (černá/bílá) */
+function kontrastniPomer(hex1, hex2) {
+  const rgb1 = hexNaRgb(hex1), rgb2 = hexNaRgb(hex2);
+  const l1 = relativniJas(rgb1.r, rgb1.g, rgb1.b);
+  const l2 = relativniJas(rgb2.r, rgb2.g, rgb2.b);
+  const svt = Math.max(l1, l2), tmv = Math.min(l1, l2);
+  return ((svt + 0.05) / (tmv + 0.05)).toFixed(2);
+}
+
+/* Rozhodnu jestli na pozadí dané barvy použít bílý nebo černý text */
+function textNaBarve(hex) {
+  const { r, g, b } = hexNaRgb(hex);
+  return relativniJas(r, g, b) > 0.179 ? '#1a1a2e' : '#ffffff';
+}
+
+/* Zesvětlení/ztmavení HEX barvy o daný faktor (>1 zesvětlí, <1 ztmaví) */
+function upravJas(hex, faktor) {
+  const { r, g, b } = hexNaRgb(hex);
+  const uj = v => Math.min(255, Math.max(0, Math.round(v * faktor)));
+  return '#' + [uj(r), uj(g), uj(b)].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+/* Smíchám barvu s bílou — pro světlé tóny */
+function mixSBilou(hex, procento) {
+  const { r, g, b } = hexNaRgb(hex);
+  const mix = v => Math.round(v + (255 - v) * procento);
+  return '#' + [mix(r), mix(g), mix(b)].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+/* Smíchám barvu s černou — pro tmavé tóny */
+function mixSCernou(hex, procento) {
+  const { r, g, b } = hexNaRgb(hex);
+  const mix = v => Math.round(v * (1 - procento));
+  return '#' + [mix(r), mix(g), mix(b)].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   HLAVNÍ AKTUALIZAČNÍ FUNKCE
+   Zavolám pokaždé, když se změní barva — ať už pickerem, paletou nebo kapátkem
+   ═══════════════════════════════════════════════ */
+function aktualizujBarvu(hex) {
+  /* Ověřím formát — musím mít platný 6místný HEX */
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+  aktualniBarva = hex.toUpperCase();
+  variantaIndex = 0; /* při změně barvy resetuji na variantu 1 */
+
+  /* Synchronizuji picker i textový vstup */
+  document.getElementById('colorPicker').value = hex;
+  document.getElementById('hexVstup').value = aktualniBarva;
+
+  /* Aktualizuji náhled barvy */
+  document.getElementById('nahledBarvy').style.background = aktualniBarva;
+
+  /* Vypočítám všechny formáty */
+  const { r, g, b } = hexNaRgb(aktualniBarva);
+  const cmyk = rgbNaCmyk(r, g, b);
+  const hsl  = rgbNaHsl(r, g, b);
+
+  document.getElementById('hexHodnota').textContent  = aktualniBarva;
+  document.getElementById('rgbHodnota').textContent  = `${r}, ${g}, ${b}`;
+  document.getElementById('cmykHodnota').textContent = `${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%`;
+  document.getElementById('hslHodnota').textContent  = hsl;
+
+  /* Překreslím tóny, kontrast, barevnou paletu a přidám do historie */
+  vykresliTony(aktualniBarva);
+  vykresliKontrast(aktualniBarva);
+  vykresliBarevnouPaletu(aktualniBarva);
+  pridejDoHistorie(aktualniBarva);
+}
+
+/* ═══════════════════════════════════════════════
+   RUČNÍ ZADÁNÍ HEX — reaguju live na psaní
+   Přidám # pokud ho uživatel napsal bez něj
+   ═══════════════════════════════════════════════ */
+function naHexVstup(hodnota) {
+  let hex = hodnota.trim();
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) aktualizujBarvu(hex);
+}
+
+/* ═══════════════════════════════════════════════
+   TÓNY BARVY — 7 odstínů od světlého po tmavý
+   ═══════════════════════════════════════════════ */
+function vykresliTony(hex) {
+  const tony = [
+    mixSBilou(hex, 0.7),    /* nejsvětlejší */
+    mixSBilou(hex, 0.5),
+    mixSBilou(hex, 0.3),
+    hex,                     /* originál — uprostřed */
+    mixSCernou(hex, 0.2),
+    mixSCernou(hex, 0.4),
+    mixSCernou(hex, 0.6),   /* nejtmavší */
+  ];
+  const mrizka = document.getElementById('tonyMrizka');
+  mrizka.innerHTML = tony.map((t, i) => `
+    <div class="ton-item ${i===3 ? 'original' : ''}"
+         style="background:${t}"
+         title="${t}"
+         onclick="aktualizujBarvu('${t}')">
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   KONTRASTNÍ ANALÝZA WCAG
+   Ukazuji bílý a černý text na aktuální barvě + hodnotím
+   ═══════════════════════════════════════════════ */
+function vykresliKontrast(hex) {
+  const dvojice = [
+    { barvaTextu: '#FFFFFF', stitek: 'Bílý text' },
+    { barvaTextu: '#000000', stitek: 'Černý text' },
+  ];
+  const mrizka = document.getElementById('kontrastMrizka');
+  mrizka.innerHTML = dvojice.map(({ barvaTextu, stitek }) => {
+    const pomer = kontrastniPomer(hex, barvaTextu);
+    const projdeAA = pomer >= 4.5;
+    const projdeAAA = pomer >= 7.0;
+    const odznak = projdeAAA ? '✅ AAA' : projdeAA ? '✅ AA' : '❌ Nevyhovuje';
+    return `
+      <div class="kontrast-ukazka" style="background:${hex};color:${barvaTextu}">
+        <div>${stitek}</div>
+        <div class="kontrast-pomer">${pomer}:1 &nbsp;${odznak}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   RYCHLÁ PALETA — vykreslím hexagony z konfigurace nahoře
+   ═══════════════════════════════════════════════ */
+function vykresliPaletu() {
+  const mrizka = document.getElementById('paletaMrizka');
+  mrizka.innerHTML = PALETA_BARVY.map(({ hex, nazev }) => `
+    <button class="paleta-hex"
+            style="background:${hex}"
+            data-hex="${hex}"
+            title="${nazev} — ${hex}"
+            onclick="aktualizujBarvu('${hex}')">
+    </button>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   HISTORIE BAREV — přidávám každou vybranou barvu
+   Duplicity ignoruji, max. 20 položek (FIFO)
+   ═══════════════════════════════════════════════ */
+function pridejDoHistorie(hex) {
+  /* Pokud barva už v historii je, nic nedělám */
+  if (historieBarev[0] === hex) return;
+  historieBarev = historieBarev.filter(h => h !== hex); /* odstraním duplicitu */
+  historieBarev.unshift(hex);                            /* přidám na začátek */
+  if (historieBarev.length > 7) historieBarev.pop();   /* zkrátím na 7 */
+  vykresliHistorii();
+}
+
+function vykresliHistorii() {
+  const mrizka = document.getElementById('historieMrizka');
+  if (historieBarev.length === 0) {
+    mrizka.innerHTML = '<span style="color:var(--seda);font-size:.82rem">Zatím žádná barva nebyla použita.</span>';
+    return;
+  }
+  mrizka.innerHTML = historieBarev.map(hex => `
+    <div class="historie-item"
+         style="background:${hex}"
+         title="${hex}"
+         onclick="aktualizujBarvu('${hex}')">
+    </div>
+  `).join('');
+}
+
+function vymazHistorii() {
+  historieBarev = [];
+  vykresliHistorii();
+}
+
+/* ═══════════════════════════════════════════════
+   BAREVNÁ PALETA — 2 harmonické palety z teorie barev
+   Typy: Komplementární a Monochromatická, každá s více variantami
+   Tlačítko "Další" cykluje přes varianty — vybraná barva je vždy obsažena
+   Inspirace: Coolors, Adobe Color, Happy Hues
+   ═══════════════════════════════════════════════ */
+function hexNaHsl(hex) {
+  const { r, g, b } = hexNaRgb(hex);
+  const rN = r/255, gN = g/255, bN = b/255;
+  const max = Math.max(rN, gN, bN), min = Math.min(rN, gN, bN);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  switch (max) {
+    case rN: h = ((gN - bN) / d + (gN < bN ? 6 : 0)) / 6; break;
+    case gN: h = ((bN - rN) / d + 2) / 6; break;
+    default: h = ((rN - gN) / d + 4) / 6;
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+function hslNaHex(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  s = Math.max(0, Math.min(100, s)) / 100;
+  l = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = l - c / 2;
+  let r, g, b;
+  if      (h < 60)  { r=c; g=x; b=0; }
+  else if (h < 120) { r=x; g=c; b=0; }
+  else if (h < 180) { r=0; g=c; b=x; }
+  else if (h < 240) { r=0; g=x; b=c; }
+  else if (h < 300) { r=x; g=0; b=c; }
+  else              { r=c; g=0; b=x; }
+  const toHex = v => Math.round((v + m) * 255).toString(16).padStart(2,'0');
+  return '#' + toHex(r) + toHex(g) + toHex(b);
+}
+
+/* Aktuální index varianty — inkrementuje se tlačítkem Další */
+let variantaIndex = 0;
+
+/* Generátor variant pro každý typ palety — 10 variant každá
+   Každá varianta = jiné rozmístění základní barvy a doprovodných tónů */
+function generujVarianty(hex) {
+  const { h, s, l } = hexNaHsl(hex);
+
+  /* ── KOMPLEMENTÁRNÍ palety (10 variant) ──
+     Základ + přímý komplement 180° + různé doplňující tóny a rozložení */
+  const komp = [
+    /* K1: základ vlevo, neutrály uprostřed, komplement vpravo */
+    [
+      hex,
+      hslNaHex(h,       s * 0.50, Math.min(l + 28, 90)),
+      hslNaHex(h,       s * 0.15, Math.min(l + 42, 95)),
+      hslNaHex(h + 180, s * 0.70, Math.min(l + 10, 80)),
+      hslNaHex(h + 180, s,        l),
+    ],
+    /* K2: základ uprostřed, komplementy na krajích */
+    [
+      hslNaHex(h + 180, s * 0.85, Math.max(l - 15, 12)),
+      hslNaHex(h + 180, s * 0.60, Math.min(l + 12, 78)),
+      hex,
+      hslNaHex(h,       s * 0.55, Math.min(l + 20, 85)),
+      hslNaHex(h,       s,        Math.max(l - 18, 10)),
+    ],
+    /* K3: split-komplementy — základ + dva sousedi komplementu */
+    [
+      hex,
+      hslNaHex(h,       s * 0.40, Math.min(l + 35, 92)),
+      hslNaHex(h + 150, s * 0.80, l),
+      hslNaHex(h + 180, s,        l),
+      hslNaHex(h + 210, s * 0.80, l),
+    ],
+    /* K4: tmavá verze — základ + komplement v tlumených tmavých tónech */
+    [
+      hslNaHex(h,       s,        Math.max(l - 30, 8)),
+      hex,
+      hslNaHex(h,       s * 0.45, Math.min(l + 18, 75)),
+      hslNaHex(h + 180, s * 0.55, Math.min(l + 5, 65)),
+      hslNaHex(h + 180, s,        Math.max(l - 25, 10)),
+    ],
+    /* K5: teplá světlá — pastelový základ s plným komplementem */
+    [
+      hslNaHex(h,       s * 0.20, Math.min(l + 45, 95)),
+      hslNaHex(h,       s * 0.50, Math.min(l + 22, 85)),
+      hex,
+      hslNaHex(h + 180, s * 0.65, Math.min(l + 15, 80)),
+      hslNaHex(h + 180, s,        Math.max(l - 8, 25)),
+    ],
+    /* K6: triáda — základ + 120° + 240° (trojúhelník na barevném kole) */
+    [
+      hex,
+      hslNaHex(h + 120, s * 0.90, l),
+      hslNaHex(h + 120, s * 0.50, Math.min(l + 20, 82)),
+      hslNaHex(h + 240, s * 0.90, l),
+      hslNaHex(h + 240, s * 0.50, Math.min(l + 20, 82)),
+    ],
+    /* K7: čtverec — základ + 90° + 180° + 270° */
+    [
+      hex,
+      hslNaHex(h + 90,  s * 0.85, l),
+      hslNaHex(h + 180, s,        l),
+      hslNaHex(h + 270, s * 0.85, l),
+      hslNaHex(h,       s * 0.30, Math.min(l + 32, 90)),
+    ],
+    /* K8: komplement s vysokým kontrastem — světlý základ + tmavý komplement */
+    [
+      hslNaHex(h,       s * 0.25, Math.min(l + 38, 92)),
+      hex,
+      hslNaHex(h,       s,        Math.max(l - 15, 15)),
+      hslNaHex(h + 180, s * 0.70, Math.min(l + 20, 82)),
+      hslNaHex(h + 180, s,        Math.max(l - 20, 8)),
+    ],
+    /* K9: analogicko-komplementární — základ + soused + komplement */
+    [
+      hslNaHex(h - 30,  s * 0.85, l),
+      hex,
+      hslNaHex(h + 30,  s * 0.85, l),
+      hslNaHex(h + 180, s * 0.60, Math.min(l + 12, 78)),
+      hslNaHex(h + 180, s,        l),
+    ],
+    /* K10: elegantní neutrální — základ + velmi tlumené tóny + čistý komplement */
+    [
+      hslNaHex(h,       s * 0.08, Math.min(l + 40, 94)),
+      hslNaHex(h,       s * 0.30, Math.min(l + 15, 78)),
+      hex,
+      hslNaHex(h + 180, s * 0.40, Math.min(l + 10, 75)),
+      hslNaHex(h + 180, s,        l),
+    ],
+  ];
+
+  /* ── MONOCHROMATICKÉ palety (10 variant) ──
+     Pouze jeden odstín (hue) — různé kombinace světlosti a saturace */
+  const mono = [
+    /* M1: klasická světlostní škála světlá → tmavá */
+    [
+      hslNaHex(h, s * 0.25, Math.min(l + 40, 93)),
+      hslNaHex(h, s * 0.55, Math.min(l + 20, 82)),
+      hex,
+      hslNaHex(h, s,        Math.max(l - 20, 10)),
+      hslNaHex(h, s * 0.90, Math.max(l - 38,  6)),
+    ],
+    /* M2: saturační kontrast — vybledlá ↔ sytá */
+    [
+      hslNaHex(h, s * 0.10, Math.min(l + 38, 94)),
+      hslNaHex(h, s * 0.45, Math.min(l + 15, 78)),
+      hex,
+      hslNaHex(h, Math.min(s * 1.15, 100), Math.max(l - 12, 8)),
+      hslNaHex(h, s * 0.30, Math.max(l - 32,  8)),
+    ],
+    /* M3: pastelová — nízká saturace, vysoká světlost */
+    [
+      hslNaHex(h, s * 0.12, 95),
+      hslNaHex(h, s * 0.35, Math.min(l + 30, 88)),
+      hslNaHex(h, s * 0.60, Math.min(l + 10, 72)),
+      hex,
+      hslNaHex(h, s * 0.80, Math.max(l - 25,  8)),
+    ],
+    /* M4: tmavá elegance — základ uprostřed, hluboké tmavé tóny */
+    [
+      hslNaHex(h, s * 0.40, Math.min(l + 25, 80)),
+      hex,
+      hslNaHex(h, s,        Math.max(l - 15, 12)),
+      hslNaHex(h, s * 0.85, Math.max(l - 28, 10)),
+      hslNaHex(h, s * 0.70, Math.max(l - 42,  5)),
+    ],
+    /* M5: světlostní trio — tři výrazné kroky, základ vpravo */
+    [
+      hslNaHex(h, s * 0.20, Math.min(l + 44, 96)),
+      hslNaHex(h, s * 0.40, Math.min(l + 28, 87)),
+      hslNaHex(h, s * 0.65, Math.min(l + 12, 74)),
+      hslNaHex(h, s * 0.85, Math.min(l +  2, 62)),
+      hex,
+    ],
+    /* M6: korporátní — střídmá, základ vlevo, světlé odstíny vpravo */
+    [
+      hex,
+      hslNaHex(h, s * 0.70, Math.min(l + 12, 70)),
+      hslNaHex(h, s * 0.45, Math.min(l + 24, 82)),
+      hslNaHex(h, s * 0.25, Math.min(l + 36, 90)),
+      hslNaHex(h, s * 0.10, Math.min(l + 46, 96)),
+    ],
+    /* M7: kontrastní přírodní — základ + velmi světlý + velmi tmavý */
+    [
+      hslNaHex(h, s * 0.15, Math.min(l + 42, 94)),
+      hslNaHex(h, s * 0.50, Math.min(l + 18, 78)),
+      hex,
+      hslNaHex(h, s,        Math.max(l - 22, 12)),
+      hslNaHex(h, s * 0.75, Math.max(l - 44,  4)),
+    ],
+    /* M8: zemitá — snížená saturace napříč, základ na 2. místě */
+    [
+      hslNaHex(h, s * 0.55, Math.min(l + 30, 86)),
+      hex,
+      hslNaHex(h, s * 0.75, Math.max(l - 10, 20)),
+      hslNaHex(h, s * 0.55, Math.max(l - 28, 12)),
+      hslNaHex(h, s * 0.35, Math.max(l - 40,  6)),
+    ],
+    /* M9: neonová — extrémně sytá verze základu + světlé a tmavé póly */
+    [
+      hslNaHex(h, s * 0.20, Math.min(l + 40, 93)),
+      hslNaHex(h, Math.min(s * 1.20, 100), Math.min(l + 10, 65)),
+      hex,
+      hslNaHex(h, Math.min(s * 1.10, 100), Math.max(l -  8, 30)),
+      hslNaHex(h, s * 0.60, Math.max(l - 35,  8)),
+    ],
+    /* M10: chladná mlha — základ na konci, ostatní silně zesvětleny */
+    [
+      hslNaHex(h, s * 0.08, 97),
+      hslNaHex(h, s * 0.18, Math.min(l + 36, 91)),
+      hslNaHex(h, s * 0.38, Math.min(l + 18, 80)),
+      hslNaHex(h, s * 0.65, Math.min(l +  5, 68)),
+      hex,
+    ],
+  ];
+
+  return { komp, mono };
+}
+
+/* Aktuálně zobrazené barvy palet — ukládám pro export */
+let aktualniPaletaKomp = [];
+let aktualniPaletaMono = [];
+
+function vykresliBarevnouPaletu(hex) {
+  const { komp, mono } = generujVarianty(hex);
+  const pocetVariant = komp.length; /* 10 variant */
+  const idx = variantaIndex % pocetVariant;
+
+  aktualniPaletaKomp = komp[idx].map(b => b.toUpperCase());
+  aktualniPaletaMono = mono[idx].map(b => b.toUpperCase());
+
+  /* Aktualizuji popisek varianty v tlačítku Další */
+  const btnDalsi = document.getElementById('btnDalsiPaleta');
+  if (btnDalsi) btnDalsi.title = `Varianta ${idx + 1} / ${pocetVariant}`;
+
+  function renderPaletu(barvy, nazev, typ) {
+    const pruhy = barvy.map(b => {
+      const textBarva = textNaBarve(b);
+      return `<button class="paleta-pruh"
+                      style="background:${b};color:${textBarva}"
+                      data-hex="${b.toUpperCase()}"
+                      title="${b.toUpperCase()}"
+                      onclick="aktualizujBarvu('${b}')">
+              </button>`;
+    }).join('');
+    return `
+      <div class="paleta-karta">
+        <div class="paleta-hlavicka">
+          ${nazev} <span>${typ}</span>
+        </div>
+        <div class="paleta-pruhy">${pruhy}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('barevnaPaleta').innerHTML =
+    renderPaletu(aktualniPaletaKomp, 'Komplementární', `var. ${idx + 1}`) +
+    renderPaletu(aktualniPaletaMono, 'Monochromatická', `var. ${idx + 1}`);
+}
+
+/* Tlačítko Další — zvýší index a překreslí */
+function dalsiVariantaPalety() {
+  variantaIndex++;
+  vykresliBarevnouPaletu(aktualniBarva);
+
+  /* Krátká animace pruhu pro vizuální feedback */
+  const el = document.getElementById('barevnaPaleta');
+  el.style.opacity = '0.4';
+  el.style.transform = 'translateY(4px)';
+  requestAnimationFrame(() => {
+    el.style.transition = 'opacity .22s ease, transform .22s ease';
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+    setTimeout(() => { el.style.transition = ''; }, 250);
+  });
+}
+
+/* Tlačítko Uložit — exportuje obě palety do .txt souboru */
+function ulozitPalety() {
+  const datumCas = new Date().toLocaleString('cs-CZ');
+  const pocetVariant = 10;
+  const idx = (variantaIndex % pocetVariant) + 1;
+
+  const radky = [
+    '╔══════════════════════════════════════════════╗',
+    '║         eBARvičky — Export palet      ║',
+    '╚══════════════════════════════════════════════╝',
+    '',
+    `Datum exportu : ${datumCas}`,
+    `Základní barva: ${aktualniBarva.toUpperCase()}`,
+    `Varianta      : ${idx} / ${pocetVariant}`,
+    '',
+    '── KOMPLEMENTÁRNÍ PALETA ──────────────────────',
+    ...aktualniPaletaKomp.map((b, i) => {
+      const { r, g, b: bv } = hexNaRgb(b);
+      const cmyk = rgbNaCmyk(r, g, bv);
+      return `  ${i + 1}. ${b}   RGB(${r}, ${g}, ${bv})   CMYK(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
+    }),
+    '',
+    '── MONOCHROMATICKÁ PALETA ─────────────────────',
+    ...aktualniPaletaMono.map((b, i) => {
+      const { r, g, b: bv } = hexNaRgb(b);
+      const cmyk = rgbNaCmyk(r, g, bv);
+      return `  ${i + 1}. ${b}   RGB(${r}, ${g}, ${bv})   CMYK(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
+    }),
+    '',
+    '───────────────────────────────────────────────',
+    'Generováno aplikací eBARvičky',
+  ];
+
+  const obsah = radky.join('\n');
+  const blob = new Blob([obsah], { type: 'text/plain;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `paleta_${aktualniBarva.replace('#','')}_v${idx}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  zobrazToast('💾 Paleta uložena do souboru .txt');
+}
+
+/* ═══════════════════════════════════════════════
+   KOPÍROVÁNÍ DO SCHRÁNKY
+   Po zkopírování ukážu toast s potvrzením
+   ═══════════════════════════════════════════════ */
+async function kopiruj(idElementu, format) {
+  const text = document.getElementById(idElementu).textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    zobrazToast(`${format} zkopírováno: ${text}`);
+  } catch {
+    /* Záloha pro starší prohlížeče nebo blokovaný přístup */
+    alert('Zkopírováno: ' + text);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST NOTIFIKACE — zobrazím a po 1,5s schuju
+   ═══════════════════════════════════════════════ */
+let toastTimeout;
+function zobrazToast(zprava) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = zprava;
+  toast.classList.add('zobraz');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('zobraz'), 1800);
+}
+
+/* ═══════════════════════════════════════════════
+   KAPÁTKO Z OBRAZOVKY — používám EyeDropper API
+   Funguje v Chrome/Edge. Ve Firefoxu API není.
+   ═══════════════════════════════════════════════ */
+async function spustKapatko() {
+  const btn = document.getElementById('kapatkoBtn');
+  const varovani = document.getElementById('kapatkoVarovani');
+
+  /* Zkontroluju podporu v prohlížeči */
+  if (!('EyeDropper' in window)) {
+    varovani.textContent = '🚫 Kapátko z obrazovky není v tomto prohlížeči podporováno. Použij Chrome nebo Edge.';
+    return;
+  }
+
+  try {
+    varovani.textContent = '';
+    btn.textContent = '👁️ Klikněte na barvu na obrazovce…';
+    btn.disabled = true;
+
+    const eyeDropper = new EyeDropper();
+    const vysledek = await eyeDropper.open();
+
+    aktualizujBarvu(vysledek.sRGBHex);
+    zobrazToast('Barva z obrazovky: ' + vysledek.sRGBHex.toUpperCase());
+  } catch {
+    /* Uživatel zrušil kapátko — to je ok, nic nedělám */
+  } finally {
+    btn.innerHTML = '🖥️ Kapátko z obrazovky';
+    btn.disabled = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   KLÁVESOVÉ ZKRATKY
+   Ctrl+C = kopíruje HEX, Escape = reset na zelenou loga
+   ═══════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  /* Ignoruji zkratky pokud jsem v textovém poli */
+  if (e.target.tagName === 'INPUT') return;
+  if (e.ctrlKey && e.key === 'c') kopiruj('hexHodnota', 'HEX');
+  if (e.key === 'Escape') aktualizujBarvu('#00469B');
+});
+
+/* ═══════════════════════════════════════════════
+   INICIALIZACE — spustím hned po načtení stránky
+   ═══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  vykresliPaletu();
+  aktualizujBarvu('#00469B');
+  console.log('🎨 eBARvičky načteny — v3.0 s barevnou paletou');
+  console.log('📋 Zkratky: Ctrl+C = kopírovat HEX, Escape = reset');
+});
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   HEX CANVAS KONFIGURACE — měním tady
+   Přeneseno z epdfka.html, plně kompatibilní
+   ═══════════════════════════════════════════════════════════════ */
+const HEX_SIZE   = 28;
+const HEX_GAP    = 2;
+const HEX_FADE   = 0.035;
+const HEX_RADIUS = HEX_SIZE * 2.2;
+
+const HEX_BORDER = '#c8cfe0';
+
+const BASE_TOP = '#EEF1F8';
+const BASE_MID = '#dde2ee';
+const BASE_BOT = '#cdd4e4';
+
+/* Hover palety — zelená a modrá z loga, náhodně přiřazeny každému hexagonu */
+const PALETTES = [
+  { bright: '#00AF3F', mid: '#008f32', dark: '#005a1e' },
+  { bright: '#0000cc', mid: '#000099', dark: '#000055' },
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   CANVAS ENGINE — logika vykreslování hexagonové mřížky
+   ═══════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('hex-canvas');
+const ctx    = canvas.getContext('2d');
+let hexes = [];
+let mouse = { x: -9999, y: -9999 };
+
+/* Převod hex barvy na RGB trojici */
+function hexToRgb(hex) {
+  return [
+    parseInt(hex.slice(1,3), 16),
+    parseInt(hex.slice(3,5), 16),
+    parseInt(hex.slice(5,7), 16)
+  ];
+}
+
+/* Lineární interpolace čísla */
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+/* Interpolace dvou barev — vrátí CSS rgb() string */
+function lerpCol(a, b, t) {
+  const [ar,ag,ab] = hexToRgb(a);
+  const [br,bg,bb] = hexToRgb(b);
+  return `rgb(${Math.round(lerp(ar,br,t))},${Math.round(lerp(ag,bg,t))},${Math.round(lerp(ab,bb,t))})`;
+}
+
+/* Vrátí 6 vrcholů hexagonu se středem (cx,cy) a poloměrem r */
+function hexPts(cx, cy, r) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 3 * i;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+/* Sestaví pole hexagonů pro aktuální rozměry canvasu */
+function buildGrid() {
+  hexes = [];
+  const H  = Math.sqrt(3) * HEX_SIZE;
+  const dx = HEX_SIZE * 2 * 0.75 + HEX_GAP;
+  const dy = H + HEX_GAP;
+  const cols = Math.ceil(canvas.width  / dx) + 3;
+  const rows = Math.ceil(canvas.height / dy) + 3;
+  for (let col = -1; col < cols; col++) {
+    for (let row = -1; row < rows; row++) {
+      const cx = col * dx;
+      const cy = row * dy + (col % 2 !== 0 ? H / 2 : 0);
+      hexes.push({ cx, cy, glow: 0, pal: PALETTES[Math.floor(Math.random() * PALETTES.length)] });
+    }
+  }
+}
+
+/* Vykreslí jeden hexagon — gradient + bevel efekt + hover glow */
+function drawHex(h) {
+  const { cx, cy, glow: t, pal } = h;
+  const innerR = HEX_SIZE - HEX_GAP * 0.5;
+  const outerPts = hexPts(cx, cy, HEX_SIZE);
+  const innerPts = hexPts(cx, cy, innerR);
+
+  ctx.beginPath();
+  ctx.moveTo(...outerPts[0]);
+  outerPts.forEach(p => ctx.lineTo(...p));
+  ctx.closePath();
+  ctx.fillStyle = HEX_BORDER;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(innerPts[0][0], innerPts[0][1]);
+  for (let i = 1; i < 6; i++) ctx.lineTo(innerPts[i][0], innerPts[i][1]);
+  ctx.closePath();
+
+  const topFace = lerpCol(BASE_TOP, pal.bright, t);
+  const midFace = lerpCol(BASE_MID, pal.mid,    t * 0.85);
+  const botFace = lerpCol(BASE_BOT, pal.dark,   t * 0.6);
+  const g = ctx.createLinearGradient(cx, cy - HEX_SIZE, cx, cy + HEX_SIZE);
+  g.addColorStop(0,    topFace);
+  g.addColorStop(0.45, midFace);
+  g.addColorStop(1,    botFace);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  /* Světlý bevel vlevo nahoře — simuluje 3D efekt */
+  ctx.beginPath();
+  ctx.moveTo(innerPts[4][0], innerPts[4][1]);
+  ctx.lineTo(innerPts[5][0], innerPts[5][1]);
+  ctx.lineTo(innerPts[0][0], innerPts[0][1]);
+  ctx.lineTo(innerPts[1][0], innerPts[1][1]);
+  ctx.strokeStyle = t > 0.05 ? `rgba(255,255,255,${0.35 + t * 0.35})` : `rgba(255,255,255,0.45)`;
+  ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  /* Tmavý bevel vpravo dole */
+  ctx.beginPath();
+  ctx.moveTo(innerPts[1][0], innerPts[1][1]);
+  ctx.lineTo(innerPts[2][0], innerPts[2][1]);
+  ctx.lineTo(innerPts[3][0], innerPts[3][1]);
+  ctx.lineTo(innerPts[4][0], innerPts[4][1]);
+  ctx.strokeStyle = `rgba(0,0,0,${0.08 + t * 0.08})`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  /* Glow obrys při hover */
+  if (t > 0.02) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(innerPts[0][0], innerPts[0][1]);
+    for (let i = 1; i < 6; i++) ctx.lineTo(innerPts[i][0], innerPts[i][1]);
+    ctx.closePath();
+    ctx.shadowColor  = pal.bright;
+    ctx.shadowBlur   = 18 * t;
+    ctx.strokeStyle  = `${pal.bright}${Math.round(t * 200).toString(16).padStart(2,'0')}`;
+    ctx.lineWidth    = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* Hlavní animační smyčka — běží neustále přes requestAnimationFrame */
+function loop() {
+  ctx.fillStyle = HEX_BORDER;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  hexes.forEach(h => {
+    const d = Math.hypot(mouse.x - h.cx, mouse.y - h.cy);
+    h.glow = d < HEX_RADIUS
+      ? Math.min(1, h.glow + (1 - d / HEX_RADIUS) * 0.22)
+      : Math.max(0, h.glow - HEX_FADE);
+    drawHex(h);
+  });
+  requestAnimationFrame(loop);
+}
+
+/* Při změně velikosti okna přizpůsobím canvas a přestavím mřížku */
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  buildGrid();
+}
+
+/* Trackuji pozici myši */
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+window.addEventListener('resize', resize);
+
+/* Spuštění canvasu */
+resize();
+loop();
+
+/* Zabráním výchozímu chování prohlížeče při přetažení souborů mimo drop zónu */
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop',     e => e.preventDefault());
+</script>
 </body>
 </html>

@@ -704,7 +704,7 @@ body::before {
 
   <!-- PATIČKA -->
   <footer class="paticka">
-    © 2026 <b>eBARvičky</b> &nbsp;·&nbsp; Verze 2.01 &nbsp;·&nbsp; Vše běží lokálně v prohlížeči
+    © 2026 <b>eBARvičky</b> &nbsp;·&nbsp; Verze 2.02 &nbsp;·&nbsp; Vše běží lokálně v prohlížeči
   </footer>
 
 </div><!-- /.app -->
@@ -847,6 +847,59 @@ function mixSCernou(hex, procento) {
 }
 
 /* ═══════════════════════════════════════════════
+   JVSSS CMYK LOOKUP — přesné tiskové hodnoty dle JVSSS
+   Pokud vybraná barva odpovídá některé z těchto hodnot (HEX nebo RGB),
+   použije se přesná CMYK hodnota z dokumentu místo výpočtu.
+   ═══════════════════════════════════════════════ */
+const JVSSS_CMYK = {
+  'FFFFFF': {c:0,  m:0,   y:0,   k:0  }, // Bílá
+  'D70C0F': {c:0,  m:100, y:100, k:0  }, // Červená
+  '00469B': {c:100,m:70,  y:0,   k:0  }, // Modrá
+  '680526': {c:0,  m:100, y:48,  k:56 }, // Tmavě červená
+  'A0031D': {c:0,  m:100, y:83,  k:25 }, // Červená (varianta)
+  'E86563': {c:0,  m:70,  y:57,  k:0  }, // Středně červená
+  'F8C2B9': {c:0,  m:30,  y:20,  k:0  }, // Světle červená
+  'FAE3DE': {c:0,  m:17,  y:12,  k:0  }, // Velmi světle červená
+  'FFF4F2': {c:0,  m:7,   y:6,   k:0  }, // Nejsvětlejší červená
+  '0C1838': {c:100,m:87,  y:0,   k:58 }, // Tmavě modrá
+  '0C3372': {c:100,m:80,  y:0,   k:25 }, // Námořní modrá
+  '4F87C2': {c:65, m:32,  y:0,   k:0  }, // Středně modrá
+  '9EC8E9': {c:40, m:10,  y:0,   k:0  }, // Světle modrá
+  'CEE3F4': {c:24, m:5,   y:0,   k:0  }, // Velmi světle modrá
+  'E2EEF8': {c:10, m:2,   y:0,   k:0  }, // Nejsvětlejší modrá
+  '00321D': {c:92, m:26,  y:74,  k:62 }, // Tmavě zelená
+  '006538': {c:78, m:7,   y:80,  k:43 }, // Zelená
+  'B7E5B7': {c:33, m:0,   y:40,  k:0  }, // Světle zelená
+  '002A2D': {c:96, m:26,  y:35,  k:76 }, // Tmavě tyrkysová
+  '00998F': {c:80, m:8,   y:47,  k:0  }, // Tyrkysová
+  'A1E5E0': {c:42, m:0,   y:18,  k:0  }, // Světle tyrkysová
+  '271940': {c:84, m:90,  y:21,  k:59 }, // Tmavě fialová
+  '462E73': {c:80, m:87,  y:8,   k:19 }, // Fialová
+  'B1A3CB': {c:29, m:32,  y:0,   k:0  }, // Světle fialová
+  '471E0A': {c:28, m:89,  y:60,  k:77 }, // Hnědá
+  'FFAA00': {c:0,  m:37,  y:100, k:0  }, // Oranžová
+  'FFCF8C': {c:0,  m:20,  y:56,  k:0  }, // Světle oranžová
+  'FFDB4C': {c:0,  m:5,   y:80,  k:0  }, // Žlutá
+  'F7E599': {c:0,  m:6,   y:47,  k:0  }, // Světle žlutá
+  '545860': {c:0,  m:0,   y:0,   k:80 }, // Tmavě šedá
+  '6E717A': {c:0,  m:0,   y:0,   k:70 }, // Šedá (70 %)
+  '888895': {c:0,  m:0,   y:0,   k:60 }, // Středně šedá
+  'A7A9B4': {c:0,  m:0,   y:0,   k:45 }, // Šedá (45 %)
+  'D9DAE4': {c:0,  m:0,   y:0,   k:20 }, // Světle šedá
+  'E5E6EF': {c:0,  m:0,   y:0,   k:15 }, // Velmi světle šedá
+  'EFF0F7': {c:0,  m:0,   y:0,   k:5  }, // Nejsvětlejší šedá
+  'FFDB00': {c:0,  m:10,  y:100, k:0  }, // Zlatá (přímá)
+  'CBAC28': {c:19, m:23,  y:70,  k:19 }, // Imitace zlaté
+  'AAAAAA': {c:31, m:24,  y:23,  k:8  }, // Stříbrná (imitace)
+};
+
+/* Vrátí CMYK — pokud barva patří do JVSSS, použije přesné tiskové hodnoty;
+   jinak vypočítá matematicky */
+function getCmyk(hexKey, r, g, b) {
+  return JVSSS_CMYK[hexKey.replace('#','').toUpperCase()] || rgbNaCmyk(r, g, b);
+}
+
+/* ═══════════════════════════════════════════════
    HLAVNÍ AKTUALIZAČNÍ FUNKCE
    Zavolám pokaždé, když se změní barva — ať už pickerem, paletou nebo kapátkem
    ═══════════════════════════════════════════════ */
@@ -865,7 +918,7 @@ function aktualizujBarvu(hex) {
 
   /* Vypočítám všechny formáty */
   const { r, g, b } = hexNaRgb(aktualniBarva);
-  const cmyk = rgbNaCmyk(r, g, b);
+  const cmyk = getCmyk(aktualniBarva, r, g, b); /* JVSSS → přesné hodnoty, jinak výpočet */
   const hsl  = rgbNaHsl(r, g, b);
 
   document.getElementById('hexHodnota').textContent  = aktualniBarva;
@@ -1283,14 +1336,14 @@ function ulozitPalety() {
     '── KOMPLEMENTÁRNÍ PALETA ──────────────────────',
     ...aktualniPaletaKomp.map((b, i) => {
       const { r, g, b: bv } = hexNaRgb(b);
-      const cmyk = rgbNaCmyk(r, g, bv);
+      const cmyk = getCmyk(b, r, g, bv);
       return `  ${i + 1}. ${b}   RGB(${r}, ${g}, ${bv})   CMYK(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
     }),
     '',
     '── MONOCHROMATICKÁ PALETA ─────────────────────',
     ...aktualniPaletaMono.map((b, i) => {
       const { r, g, b: bv } = hexNaRgb(b);
-      const cmyk = rgbNaCmyk(r, g, bv);
+      const cmyk = getCmyk(b, r, g, bv);
       return `  ${i + 1}. ${b}   RGB(${r}, ${g}, ${bv})   CMYK(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
     }),
     '',
